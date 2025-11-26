@@ -27,6 +27,14 @@ import NewsDetail from "./pages/NewsDetail.jsx";
 import TrendingNewsDetail from "./pages/TrendingNewsDetail.jsx";
 import Expo from "./pages/Expo.jsx";
 import Directory from "./pages/Directory.jsx";
+import BlogsAdmin from "./admin/pages/Blogs.jsx"; 
+import BlogsCategory from "./admin/pages/BlogsCategory.jsx";
+import EmployeeManagement from "./admin/pages/EmployeeManagement.jsx";
+import EventAdmin from "./admin/pages/Event.jsx";
+import EventInquiries from "./admin/pages/EventInquiry.jsx";
+import DirectoryCategory from "./admin/pages/DirectoryCategory.jsx";
+import DirectorySubcategory from "./admin/pages/DirectorySubCategory.jsx";
+import AdminDirectory from "./admin/pages/Directory.jsx";
 
 const PrivateRoute = ({ children }) => {
   const { isAuthenticated } = useAuth();
@@ -104,6 +112,14 @@ const App = () => {
           <Route path="advertisements" element={<Advertisements />} />
           <Route path="business-settings" element={<BusinessSettings />} />
           <Route path="epapers" element={<EPapers />} />
+          <Route path="blogs" element={<BlogsAdmin />} />
+          <Route path="blogs-category" element={<BlogsCategory />} />
+          <Route path="employee-management" element={<EmployeeManagement />} />
+          <Route path="events" element={<EventAdmin />} />
+          <Route path="event-inquiries" element={<EventInquiries />} />
+          <Route path="directory-category" element={<DirectoryCategory />} />
+          <Route path="directory-subcategory" element={<DirectorySubcategory />} />
+          <Route path="directory" element={<AdminDirectory />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { FiMenu, FiX, FiHome, FiFileText, FiBookOpen, FiLayers } from 'react-icons/fi'
+import { FiMenu, FiX, FiHome, FiFileText, FiBookOpen, FiLayers, FiFigma, FiUserMinus, FiChevronRight, FiPower, FiUserCheck } from 'react-icons/fi'
 import logo from "../../assets/DR-Logo.png";
 const navItems = [
   { type: 'link', to: '/admin', label: 'Dashboard', icon: <FiHome /> },
@@ -17,9 +17,16 @@ const navItems = [
   { type: 'link', to: '/admin/research', label: 'Research', icon: <FiBookOpen /> },
   { type: 'link', to: '/admin/advertisements', label: 'Advertisements', icon: <FiFileText /> },
   { type: 'link', to: '/admin/business-settings', label: 'Business Settings', icon: <FiLayers /> },
+  { type: 'link', to: '/admin/blogs-category', label: 'Blog Category', icon: <FiFigma /> },
   { type: 'link', to: '/admin/blogs', label: 'Blogs', icon: <FiFileText /> },
-  { type: 'link', to: '/admin/posts', label: 'Posts', icon: <FiLayers /> },
-  { type: 'link', to: '/admin/epapers', label: 'E-Papers', icon: <FiFileText /> },
+  // { type: 'link', to: '/admin/posts', label: 'Posts', icon: <FiLayers /> },
+   { type: 'link', to: '/admin/epapers', label: 'E-Papers', icon: <FiFileText /> },
+   { type: 'link', to: '/admin/employee-management', label: 'Employee Management', icon: <FiUserMinus /> },
+   { type: 'link', to: '/admin/events', label: 'Event', icon: <FiUserMinus  /> },
+   { type: 'link', to: '/admin/event-inquiries', label: 'Event Inquiry', icon: <FiFileText /> },
+   { type: 'link', to: '/admin/directory-category', label: 'Consultant Directory:Category', icon: <FiFigma /> },
+    { type: 'link', to: '/admin/directory-subcategory', label: 'Consultant Directory:SubCategory', icon: <FiBookOpen /> },
+    {type: 'link', to: '/admin/directory', label: 'Consultant Directory', icon: <FiUserCheck />},
 ]
 
 const Sidebar = ({ isOpen, onToggle, isMobile }) => {

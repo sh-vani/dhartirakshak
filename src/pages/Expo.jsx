@@ -1,215 +1,106 @@
-import React from "react";
-import { FaChevronRight } from "react-icons/fa";
+import React, { useEffect, useState } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
+import blogPublicController from '../controllers/blogPublicController.js'
+import { useUserAuth } from '../contexts/UserAuthContext.jsx'
 
-const DUMMY_EVENTS = [
-  {
-    id: "ev1",
-    title: "AgriTech Expo 2025",
-    startdate: "2025-10-12",
-    enddate: "2025-10-12",
-    city: "Indore",
-    image: "https://www.kisaanhelpline.com/public/uploads/events/1753246536.jpg",
-    location: "Brilliant Convention Center, Indore",
-    description:
-      "Explore cutting-edge agricultural technologies, precision farming tools, drones, sensors, irrigation solutions and more.",
-    mapQuery: "Brilliant Convention Center Indore",
-  },
-  {
-    id: "ev2",
-    title: "Organic Farming Summit",
-    startdate: "2025-10-12",
-    enddate: "2025-10-12",    city: "Bhopal",
-    image: "https://www.kisaanhelpline.com/public/uploads/events/1756981298.jpg",
-    location: "Minto Hall, Bhopal",
-    description:
-      "Sessions on soil health, bio-inputs, certification, and market linkages for organic produce.",
-    mapQuery: "Minto Hall Bhopal",
-  },
-  {
-    id: "ev3",
-    title: "Irrigation & Water Management Fair",
-    startdate: "2025-10-12",
-    enddate: "2025-10-12",    city: "Jaipur",
-    image: "https://www.kisaanhelpline.com/public/uploads/events/1754388170.jpg",
-    location: "JECC, Jaipur",
-    description:
-      "Micro-irrigation systems, smart pumps, canal modernization, and watershed case studies.",
-    mapQuery: "JECC Jaipur",
-  },
-  {
-    id: "ev4",
-    title: "Horticulture Expo",
-    startdate: "2025-10-12",
-    enddate: "2025-10-12",    city: "Pune",
-    image: "https://www.kisaanhelpline.com/public/uploads/events/1753247909.jpg",
-    location: "Agriculture College Grounds, Pune",
-    description:
-      "Protected cultivation, nursery tech, post-harvest management and cold-chain solutions.",
-    mapQuery: "Agriculture College Pune",
-  },
-  {
-    id: "ev5",
-    title: "Seed Innovation Meet",
-    startdate: "2025-10-12",
-    enddate: "2025-10-12",    city: "Hyderabad",
-    image: "https://www.kisaanhelpline.com/public/uploads/events/1745237909.jpg",
-    location: "HITEX, Hyderabad",
-    description:
-      "New hybrids, seed treatment, germination best practices and IP for seed businesses.",
-    mapQuery: "HITEX Hyderabad",
-  },
-  {
-    id: "ev6",
-    title: "Dairy & Livestock Expo",
-    startdate: "2025-10-12",
-    enddate: "2025-10-12",    city: "Anand",
-    image: "https://www.kisaanhelpline.com/public/uploads/events/1753250336.jpg",
-    location: "Amul Campus, Anand",
-    description:
-      "Breeding, fodder, animal health, milking tech, and cooperative success stories.",
-    mapQuery: "Amul Anand",
-  },
-  {
-    id: "ev7",
-    title: "Agri Finance & Insurance Forum",
-    startdate: "2025-10-12",
-    enddate: "2025-10-12",    city: "Mumbai",
-    image: "https://www.kisaanhelpline.com/public/uploads/events/1738993506.png",
-    location: "BKC, Mumbai",
-    description:
-      "Credit facilitation, PMFBY, risk mitigation, and fintech innovations for farmers.",
-    mapQuery: "BKC Mumbai",
-  },
-  {
-    id: "ev8",
-    title: "Smart Mechanization Expo",
-    startdate: "2025-10-12",
-    enddate: "2025-10-12",    city: "Nagpur",
-    image: "https://www.kisaanhelpline.com/public/uploads/events/1747476118.jpg",
-    location: "Reshimbagh Ground, Nagpur",
-    description:
-      "Implements, power tillers, mini-harvesters, IoT retrofits and rental model showcases.",
-    mapQuery: "Reshimbagh Ground Nagpur",
-  },
-  {
-    id: "ev9",
-    title: "Agri Startup Conclave",
-    startdate: "2025-10-12",
-    enddate: "2025-10-12",    city: "Bengaluru",
-    image: "https://www.kisaanhelpline.com/public/uploads/events/1753269474.jpg",
-    location: "NIMHANS Convention Centre, Bengaluru",
-    description:
-      "Pitch sessions, mentorship, funding avenues and incubator connect for agri-tech startups.",
-    mapQuery: "NIMHANS Convention Centre Bengaluru",
-  },
-  {
-    id: "ev10",
-    title: "Soil & Climate Resilience Meet",
-    startdate: "2025-10-12",
-    enddate: "2025-10-12",    city: "Chandigarh",
-    image: "https://www.kisaanhelpline.com/public/uploads/events/1753270857.jpg",
-    location: "Sector 17 Plaza, Chandigarh",
-    description:
-      "Climate-smart practices, soil carbon, mulching, and regenerative agriculture panels.",
-    mapQuery: "Sector 17 Plaza Chandigarh",
-  },
-];
+import { BASE_URL } from '../config.js'
 
 const Expo = () => {
-  const [selected, setSelected] = React.useState(null);
+  const [rows, setRows] = useState([])
+  const [page, setPage] = useState(1)
+  const pageSize = 10
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { isAuthenticated,  } = useUserAuth()
 
-  const open = (event) => setSelected(event);
-  const close = () => setSelected(null);
-
-  const formatDate = (iso) => {
-    try {
-      return new Date(iso).toLocaleDateString();
-    } catch {
-      return iso;
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true); setError('')
+      try {
+        // Load public research data without any authentication
+        const res = await blogPublicController.listBlog()
+        const data = res?.data || res || []
+        
+        setRows(Array.isArray(data) ? data : [])
+      } catch {
+        setError('Failed to load research')
+      } finally {
+        setLoading(false)
+      }
     }
-  };
+    load()
+  }, [])
+
+
+  const goToDetail = (idOrIdx) => {
+    navigate(`/blogs/${idOrIdx}`)
+  }
+
+ 
+
+  const total = rows.length
+  const totalPages = Math.max(1, Math.ceil(total / pageSize))
+  const startIdx = (page - 1) * pageSize
+  const paged = rows.slice(startIdx, startIdx + pageSize)
+
+  const goTo = (p) => {
+    if (p < 1 || p > totalPages) return
+    setPage(p)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   return (
-    <div className="min-h-[60vh] bg-white p-4">
-      <div className="mb-4 sm:mb-6 text-center">
-        <h1 className="text-xl sm:text-2xl font-bold text-dark-green">Upcoming events</h1>
-        <p className="text-xs sm:text-sm text-gray-600">Discover expos, meets and summits</p>
-      </div>
+    <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-        {DUMMY_EVENTS.map((ev) => (
-          <div key={ev.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow duration-200">
-            {ev.image ? (
-              <img src={ev.image} alt={ev.title} className="w-full h-36 object-cover" />
-            ) : (
-              <div className="w-full h-36 bg-gray-100" />
-            )}
-            <div className="p-3 sm:p-4">
-              <h3 className="font-semibold text-gray-900 line-clamp-2 mb-1">{ev.title}</h3>
-              <div className="space-y-2 mb-2">
-                <div>
-                  <span className="text-xs font-semibold text-gray-500 mb-1 text-emerald-700">Start Date : {formatDate(ev.startdate)}</span>
-                  {/* <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700  text-[11px] sm:text-xs">
-                   
-                  </span> */}
-                </div>
-                <div>
-                  <span className="text-xs font-semibold text-gray-500 mb-1 text-emerald-700">End Date : {formatDate(ev.enddate)}</span>
-             
-                </div>
-                <div>
-                  <span className="text-xs font-semibold text-gray-500 mb-1">City :   {ev.city}</span>
-                  
-                </div>
-              </div>
-              <button onClick={() => open(ev)} className="mt-2 w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-md bg-dark-green text-white text-sm shadow-sm hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-emerald-300 transition">
-                Read more
-                <FaChevronRight className="text-white" />
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {selected && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={close} />
-          <div className="relative z-10 bg-white w-full max-w-3xl rounded-xl shadow-lg overflow-hidden">
-            <div className="p-3 sm:p-4 border-b border-gray-200 flex items-center justify-between">
-              <div>
-                <h2 className="text-lg sm:text-xl font-bold text-gray-900">{selected.title}</h2>
-                <div className="mt-1 text-[11px] sm:text-xs text-gray-600 flex items-center gap-2">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">{formatDate(selected.date)}</span>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">{selected.city}</span>
-                </div>
-              </div>
-              <button onClick={close} className="text-gray-500 hover:text-gray-700 text-sm">Close</button>
-            </div>
-            <div className="grid grid-cols-1  gap-0">
-              <div className="p-3 sm:p-4">
-                {selected.image ? (
-                  <img src={selected.image} alt={selected.title} className="w-full h-44 sm:h-52 object-cover rounded-md border" />
+      {error && <div className="text-red-700 bg-red-50 border border-red-200 p-3 rounded mb-3">{error}</div>}
+      {loading ? (
+        <div>Loading...</div>
+      ) : (
+        <div className="grid grid-cols-1  gap-4">
+          {paged.map((item, idx) => (
+            <article key={item.id || item._id || idx} className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-md transition">
+              <div className="flex gap-3 p-3">
+                {item.image ? (
+                  <img src={item.image} alt={item.title || 'blog'} className="w-28 h-28 object-cover rounded-md border" />
                 ) : (
-                  <div className="w-full h-44 sm:h-52 bg-gray-100 rounded-md border" />
+                  <div className="w-28 h-28 rounded-md border bg-gray-100 flex items-center justify-center text-gray-400 text-xs">No image</div>
                 )}
-                <div className="mt-3 text-sm text-gray-800">
-                  <div className="font-semibold mb-1">Location</div>
-                  <div className="text-gray-700">{selected.location}</div>
-                </div>
-                <div className="mt-3 text-sm text-gray-800">
-                  <div className="font-semibold mb-1">Description</div>
-                  <p className="text-gray-700 leading-relaxed">{selected.description}</p>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-base font-semibold text-gray-900 mb-1 line-clamp-2">{item.title}</h3>
+                  {/* Meta badges */}
+                 
+                  {/* Posted by */}
+                  <p className="text-[13px] text-gray-700 mb-2">
+                    <span className="italic capitalize text-dark-green font-semibold">Posted by: {item.author?.name || 'Public'}</span>
+                  </p>
+                  <p className="text-sm text-gray-700 line-clamp-3 break-words">{item.description}</p>
+                  <button
+                    type="button"
+                    onClick={() => goToDetail(item.id || item._id || idx)}
+                    className="mt-2 text-sm text-emerald-700 hover:underline"
+                  >
+                    Read more
+                  </button>
                 </div>
               </div>
-            
-            </div>
-          </div>
+            </article>
+          ))}
+          {rows.length === 0 && (
+            <div className="text-gray-600">No research found.</div>
+          )}
         </div>
       )}
+
+      {/* Pagination */}
+      <div className="mt-6 flex items-center justify-center gap-2">
+        <button onClick={() => goTo(page - 1)} disabled={page === 1} className="px-3 py-1.5 text-sm rounded-md border disabled:opacity-50">Prev</button>
+        <div className="text-sm">Page {page} of {totalPages}</div>
+        <button onClick={() => goTo(page + 1)} disabled={page === totalPages} className="px-3 py-1.5 text-sm rounded-md border disabled:opacity-50">Next</button>
+      </div>
     </div>
-  );
-};
+  )
+}
 
-export default Expo;
-
-
+export default Expo
